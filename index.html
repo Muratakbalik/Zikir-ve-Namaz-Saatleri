@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a2a28" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Zikirmatik</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Splash -->
+  <div id="splash">
+    <div class="splash-moon">☪</div>
+    <h1 class="splash-title">Zikirmatik</h1>
+    <p class="splash-sub">Kalbinle dokun</p>
+    <div class="splash-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- Arka plan katmanları -->
+  <div id="bg" class="bg tier-0">
+    <div class="sky"></div>
+    <div class="stars" id="stars"></div>
+    <div class="mosque-layer" id="mosqueLayer"></div>
+    <div class="water"></div>
+    <div class="fog"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <!-- Üst bar -->
+    <header class="topbar">
+      <button id="btnTimes" class="icon-btn times-btn" title="Ezan Saatleri" aria-label="Ezan Saatleri">
+        <span class="times-ico">🕌</span>
+        <span class="times-txt">Ezan</span>
+      </button>
+      <div class="top-center">
+        <div class="tier-name" id="tierName">Şafak Vakti</div>
+        <div class="tier-progress">
+          <div class="tier-bar" id="tierBar"></div>
+        </div>
+      </div>
+      <button id="btnSettings" class="icon-btn" title="Ayarlar" aria-label="Ayarlar">⚙</button>
+    </header>
+
+    <!-- Sonraki ezan -->
+    <div class="next-prayer" id="nextPrayer">
+      <span class="np-label">Sonraki</span>
+      <span class="np-name" id="npName">—</span>
+      <span class="np-time" id="npTime">—</span>
+    </div>
+
+    <!-- Zikir seçici -->
+    <div class="zikr-picker" id="zikrPicker">
+      <button class="zikr-chip active" data-zikr="subhanallah">Sübhanallah</button>
+      <button class="zikr-chip" data-zikr="elhamdulillah">Elhamdülillah</button>
+      <button class="zikr-chip" data-zikr="allahuakbar">Allahu Ekber</button>
+      <button class="zikr-chip" data-zikr="kelime">Lâ ilâhe illallah</button>
+      <button class="zikr-chip" data-zikr="salavat">Salavat</button>
+      <button class="zikr-chip" data-zikr="ozel">Özel</button>
+    </div>
+
+    <!-- Ana sayaç -->
+    <main class="counter-area">
+      <div class="arabic" id="arabicText">سُبْحَانَ اللّٰهِ</div>
+      <div class="count-display" id="countDisplay">0</div>
+      <div class="target-row">
+        <span>Hedef: <b id="targetLabel">33</b></span>
+        <span class="session-label">Bu oturum: <b id="sessionCount">0</b></span>
+      </div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="88" />
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88" />
+        </svg>
+        <button id="tapBtn" class="tap-btn" aria-label="Zikir çek">
+          <span class="tap-glow"></span>
+          <span class="tap-inner">
+            <span class="tap-crescent">☪</span>
+            <span class="tap-hint">Dokun</span>
+          </span>
+        </button>
+      </div>
+      <div class="total-row">
+        Toplam zikir: <b id="totalCount">0</b>
+      </div>
+    </main>
+
+    <!-- Alt butonlar -->
+    <footer class="bottombar">
+      <button id="btnUndo" class="bar-btn">↩ Geri</button>
+      <button id="btnDonate" class="bar-btn donate">♥ Bağış</button>
+      <button id="btnStats" class="bar-btn">◈ İstatistik</button>
+    </footer>
+  </div>
+
+  <!-- Uçan +1 -->
+  <div id="floatLayer"></div>
+
+  <!-- Ezan paneli -->
+  <div id="timesModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🕌 Ezan Saatleri</h2>
+        <button class="close-btn" data-close="timesModal">✕</button>
+      </div>
+      <p class="city-line">İstanbul · Diyanet · otomatik</p>
+      <p class="date-line" id="prayerDate">—</p>
+      <ul class="prayer-list" id="prayerList"></ul>
+      <div class="notif-row">
+        <label>
+          <input type="checkbox" id="notifToggle" />
+          Ezan vakti bildirimi
+        </label>
+      </div>
+      <button type="button" id="btnPreviewEzan" class="preview-ezan">▶ Ezanı dinle (5 sn, kısık)</button>
+    </div>
+  </div>
+
+  <!-- Ezan bildirim bandı -->
+  <div id="ezanBanner" class="ezan-banner hidden" role="status">
+    <div class="eb-wave"></div>
+    <div class="eb-text">
+      <strong id="ebTitle">Ezan vakti</strong>
+      <span id="ebSub">Kısık sesle okunuyor…</span>
+    </div>
+    <button type="button" id="ebStop" class="eb-stop" aria-label="Durdur">✕</button>
+  </div>
+
+  <!-- Ayarlar -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙ Ayarlar</h2>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <label class="field">
+        <span>Hedef sayısı</span>
+        <select id="targetSelect">
+          <option value="33">33</option>
+          <option value="99">99</option>
+          <option value="100">100</option>
+          <option value="313">313</option>
+          <option value="1000">1000</option>
+          <option value="0">Sınırsız</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Özel zikir metni</span>
+        <input type="text" id="customZikr" maxlength="40" placeholder="Örn: Ya Allah" />
+      </label>
+      <label class="field check">
+        <input type="checkbox" id="vibrateToggle" checked />
+        Titreşim
+      </label>
+      <label class="field check">
+        <input type="checkbox" id="soundToggle" checked />
+        Dokunuş sesi
+      </label>
+      <button type="button" id="btnReset" class="preview-ezan danger-outline">Sayaç sıfırla</button>
+      <p class="hint">İlerleme cihazında saklanır.</p>
+    </div>
+  </div>
+
+  <!-- İstatistik -->
+  <div id="statsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>◈ İstatistik</h2>
+        <button class="close-btn" data-close="statsModal">✕</button>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="tier-list" id="tierList"></div>
+    </div>
+  </div>
+
+  <!-- Bağış -->
+  <div id="donateModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>♥ Geliştiriciye Bağış</h2>
+        <button class="close-btn" data-close="donateModal">✕</button>
+      </div>
+      <p class="donate-intro">Beğendiysen uygulamayı ayakta tutmaya destek olabilirsin. Teşekkürler.</p>
+      <div class="donate-grid" id="donateGrid"></div>
+      <p class="hint">Ödeme Google Play üzerinden yapılır. Fiyatlar görseldir.</p>
+    </div>
+  </div>
+
+  <!-- Seviye açılış -->
+  <div id="tierToast" class="tier-toast hidden">
+    <div class="tt-icon">🕌</div>
+    <div class="tt-title" id="ttTitle">Yeni manzara</div>
+    <div class="tt-desc" id="ttDesc"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
